@@ -1,6 +1,6 @@
 #include "VolumeSelector.h"
 
-VolumeSelector::VolumeSelector(UINode* exitNode, VolChControl* device) : UINode(exitNode), m_device(device)
+VolumeSelector::VolumeSelector(UINode* exitNode, GpioControl* device) : UINode(exitNode), m_device(device)
 {
     m_volume = 0;
     m_dispContent[0] = LED_8SEG::SegmentCode::Digit0;

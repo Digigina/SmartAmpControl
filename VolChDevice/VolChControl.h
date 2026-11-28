@@ -5,14 +5,16 @@
 
 #include "pico/binary_info.h"
 
-class VolChControl
+class GpioControl
 {
     public:
-    VolChControl(i2c_inst_t* i2c_inst, uint8_t i2c_adr);
+    GpioControl(i2c_inst_t* i2c_inst, uint8_t i2c_adr);
     void init(void (*updateCB)());
 
     void setVolume(uint8_t newVol);
     void setChannel(uint8_t newCha);
+    void switchHeater(bool on);
+    void switchHV(bool on);
     uint8_t getVolume() { return m_curVol; };
     uint8_t getChannel() { return m_curCha; };
  

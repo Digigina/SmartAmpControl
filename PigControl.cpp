@@ -12,7 +12,7 @@
 #include "ChannelSelector.h"
 #include "MenueNode.h"
 #include "UINode.h"
-#include "VolChControl.h"
+#include "GpioControl.h"
 #include "CurrentSensor.h"
 #include "CurrentDisplay.h"
 #include "Protocol.h"
@@ -36,7 +36,7 @@ extern ChannelSelector myChannelSelector;
 extern CurrentDisplay  myCurrentDisplay;
 
 // Instanz zur Steuerung des Volumen- und Kanalumschalters
-VolChControl mySwitchingDevice(I2C_ATT, 0x24);
+GpioControl mySwitchingDevice(I2C_ATT, 0x24);
 // Instanz zur Einlesung der Step-Encoder-Daten (Drehimpulsgeber)
 AdafruitRotaryQT myStepEncoder(I2C_STEP, 0x36);
 StepEncBase* g_stepEnc = &myStepEncoder;

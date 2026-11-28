@@ -6,11 +6,11 @@
 #include "hardware/pio.h"
 #include "hardware/irq.h"
 
-#include "VolChControl.h"
+#include "GpioControl.h"
 
 // ---------------------------------------------------------------------------
 // Klasse zur Einlesung der Fernbedienungssignale (NEC-Protokoll) über PIO
-// Die Klasse ist für die Verwendung mit einer VolChControl-Instanz vorgesehen, die die
+// Die Klasse ist für die Verwendung mit einer GpioControl-Instanz vorgesehen, die die
 // empfangenen Signale verarbeitet (Lautstärke/Kanalumschaltung).
 // ---------------------------------------------------------------------------
 class RemoteProtocol
@@ -24,7 +24,7 @@ public:
     static constexpr uint QUEUE_DEPTH = 8;
 
     // Konstruktor: initialisiert die PIO, die State Machine und die Queue
-    RemoteProtocol(uint8_t necAdr, VolChControl* pVolChCtrl);
+    RemoteProtocol(uint8_t necAdr, GpioControl* gpioControl);
 
     // Holt maximal EIN Ereignis aus der Queue (nicht blockierend).
     // true  -> gueltiger Tastencode in key/address
@@ -53,7 +53,7 @@ private:
     queue_t  m_ir_queue;
     volatile uint32_t m_dropped;
 
-    VolChControl* m_pActor;
+    GpioControl* m_pActor;
     uint8_t       m_necAdr;
     uint8_t       m_lastKey;
     bool          m_repeatEnable;

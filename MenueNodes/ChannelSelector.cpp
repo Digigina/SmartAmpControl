@@ -1,6 +1,6 @@
 #include "ChannelSelector.h"
 
-ChannelSelector::ChannelSelector(UINode* exitNode, VolChControl* device) : UINode(exitNode), m_device(device)
+ChannelSelector::ChannelSelector(UINode* exitNode, GpioControl* device) : UINode(exitNode), m_device(device)
 {
     m_channel = 0;
 }

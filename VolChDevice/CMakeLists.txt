@@ -18,7 +18,7 @@ set(toolchainVersion 15_2_Rel1)
 set(picotoolVersion 2.3.1)
 set(picoVscode ${USERHOME}/.pico-sdk/cmake/pico-vscode.cmake)
 
-add_library(${PROJECT_NAME} STATIC VolChControl.cpp CurrentSensor.cpp
+add_library(${PROJECT_NAME} STATIC GpioControl.cpp CurrentSensor.cpp
     LowPass.cpp )
 
 target_include_directories( ${PROJECT_NAME}

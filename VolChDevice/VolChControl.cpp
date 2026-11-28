@@ -33,26 +33,28 @@
 ****************************************************************************************/
 
 
-#include "VolChControl.h"
+#include "GpioControl.h"
 
 constexpr uint8_t ADR_GPIOA = 0x12;
 constexpr uint8_t ADR_GPIOB = 0x13;
 constexpr uint8_t ADR_DIRA = 0x00;
 constexpr uint8_t ADR_DIRB = 0x01;
 
-constexpr uint8_t VOL_MASK = 0x7F;
-constexpr uint8_t CHA_MASK = 0x0F;
+constexpr uint8_t VOL_MASK = 0x7F; // on port GPB
+constexpr uint8_t CHA_MASK = 0x0F; // on port GPA
+constexpr uint8_t K1_MASK  = 0x40; // on port GPB (Heater Relay)
+constexpr uint8_t K2_MASK  = 0xC0; // on port GPA (HV Relay -> inverted due to two DRV777DE in series) 
 
 
 
-VolChControl::VolChControl(i2c_inst_t* i2c_inst, uint8_t i2c_adr) : m_i2cInst(i2c_inst), m_i2cAdr(i2c_adr)
+GpioControl::GpioControl(i2c_inst_t* i2c_inst, uint8_t i2c_adr) : m_i2cInst(i2c_inst), m_i2cAdr(i2c_adr)
 {
     m_curVol = 0;
     m_curCha = 1;
     m_updateCB = nullptr;
 }
 
-void VolChControl::init(void (*updateCB)())
+void GpioControl::init(void (*updateCB)())
 {
     bool result;
     uint8_t init_cmd[] = {ADR_DIRA, 0x00, 0x00};
@@ -71,7 +73,7 @@ void VolChControl::init(void (*updateCB)())
         printf("initialization of MCP23017 failed \n");
 }
 
-void VolChControl::setVolume(uint8_t newVol)
+void GpioControl::setVolume(uint8_t newVol)
 {
     if(newVol < 64)
     {
@@ -83,7 +85,7 @@ void VolChControl::setVolume(uint8_t newVol)
         m_updateCB();
 
 }
-void VolChControl::setChannel(uint8_t newCha)
+void GpioControl::setChannel(uint8_t newCha)
 {
     if(newCha > 4)
         newCha = 1;
@@ -100,13 +102,39 @@ void VolChControl::setChannel(uint8_t newCha)
     }
 }
 
+void GpioControl::switchHeater(bool on)
+{
+    if(on)
+        m_gpioPortB &= ~K1_MASK; // switch on heater relay (because relay is switched on by low signal)
+    else
+        m_gpioPortB |= K1_MASK; // switch off heater relay
+
+    uint8_t cmd_buffer[2];
+    cmd_buffer[0] = ADR_GPIOB;
+    cmd_buffer[1] = m_gpioPortB;
+    i2c_write_blocking(m_i2cInst, m_i2cAdr, cmd_buffer, 2, false);
+}
+
+void GpioControl::switchHV(bool on)
+{
+    if(on)
+        m_gpioPortA |= K2_MASK; // switch on HV relay
+    else
+        m_gpioPortA &= ~K2_MASK; // switch off HV relay
+
+    uint8_t cmd_buffer[2];
+    cmd_buffer[0] = ADR_GPIOA;
+    cmd_buffer[1] = m_gpioPortA;
+    i2c_write_blocking(m_i2cInst, m_i2cAdr, cmd_buffer, 2, false);
+}
+
 //===========================================================================================
 // Description
 // calculate the MCP device bit pattern for port A and B based ob volume and channel settings
 // update the port via i2c if necessary
 // return: none
 //===========================================================================================
-void VolChControl::updateRegister()
+void GpioControl::updateRegister()
 {
     uint8_t mcpPortA;
     uint8_t mcpPortB;
@@ -122,7 +150,7 @@ void VolChControl::updateRegister()
     // calculatate bit pattern for volume control on port B
     // volume relais are driven by DRV777DE
     // because DRV777 inverts the signal and relais switches on low signal, no invertion is needed
-	mcpPortB = m_curVol;
+	mcpPortB = m_curVol & VOL_MASK | m_gpioPortB & K2_MASK; // set volume bits and set all other bits to 1 (high) to disable relais
     if(mcpPortB != m_gpioPortB)
     {
         cmd_buffer[0] = ADR_GPIOB;
@@ -137,7 +165,8 @@ void VolChControl::updateRegister()
         mcpPortA = CHA_MASK;
     else
         mcpPortA = ~(1 << (channel-1));  
- 	    //mcpPortA = m_gpioPortA & ~CHA_MASK | ~(1 << (channel-1)) && CHA_MASK;  
+
+    mcpPortA = m_gpioPortA & K2_MASK | mcpPortA & CHA_MASK; // set channel bits and set all other bits to 1 (high) to disable relais
     if(mcpPortA != m_gpioPortA)
     {
         cmd_buffer[0] = ADR_GPIOA;

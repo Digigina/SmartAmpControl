@@ -24,7 +24,7 @@ constexpr uint32_t REPEAT_DELAY_US = 111000; // time span, in which Repeat-Frame
     #define IR_LOG(...) ((void)0)
 #endif
 
-RemoteProtocol::RemoteProtocol(uint8_t necAdr, VolChControl* pVolChCtrl) : m_pActor(pVolChCtrl), m_necAdr(necAdr)
+RemoteProtocol::RemoteProtocol(uint8_t necAdr, GpioControl* gpioControl) : m_pActor(gpioControl), m_necAdr(necAdr)
 {
     // Standard PIO & State Machine Setup
     m_pio = pio0;

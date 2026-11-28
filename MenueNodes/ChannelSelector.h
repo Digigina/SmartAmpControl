@@ -5,12 +5,12 @@
 #include "UINode.h"
 #include "StepEncBase.h"
 #include "LED_8SEG.h"
-#include "VolChControl.h"
+#include "GpioControl.h"
 
 class ChannelSelector : public UINode
 {
     public:
-    ChannelSelector(UINode* exitNode, VolChControl* device);
+    ChannelSelector(UINode* exitNode, GpioControl* device);
     ~ChannelSelector() = default;
 
     virtual void run() override;
@@ -21,7 +21,7 @@ class ChannelSelector : public UINode
     uint8_t m_channel;
 
     int8_t  m_chaNo = 1;
-    VolChControl* m_device;
+    GpioControl* m_device;
   
     LED_8SEG::SegmentCode m_dispContent[4];
 
